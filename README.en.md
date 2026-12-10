@@ -3,7 +3,7 @@
 [![한국어](https://img.shields.io/badge/언어-한국어-lightgrey?style=for-the-badge)](README.md)
 [![English](https://img.shields.io/badge/Language-English-blue?style=for-the-badge)](README.en.md)
 
-A mod that gives the PC (Steam) version of Darktide the DualSense adaptive triggers from the PS5 version. Grip haptics aren't done yet. That's the next stage.
+A mod that gives the PC (Steam) version of Darktide the DualSense adaptive triggers from the PS5 version. Grip haptics, which put the game's vibration on the DualSense grips, are in as an experimental option. It's off by default and not in the release zip yet, so for now you have to build from the repository to get it.
 
 This is a beta. I've only tried it on my own PC, and not for long, so please read "What I tested and what I didn't" first.
 
@@ -11,7 +11,7 @@ This is a beta. I've only tried it on my own PC, and not for long, so please rea
 
 The Darktide game files already contain the trigger code the PS5 version runs. This mod runs that code on PC and sends the result to a DualSense over USB. Resistance, firing vibration and the rest use the values the PS5 code picks. I didn't make up any effects of my own.
 
-All the mod does is send trigger commands to the controller. It doesn't touch your progress or anything other players see. The download is just Lua files: no executables, no DLLs, no admin rights. If a game update changes the code the mod relies on, only the affected part switches off and the game keeps running.
+Out of the box, all the mod does is send trigger commands to the controller. The grip haptics option adds one more thing, described under "Grip haptics" below. Neither touches your progress or anything other players see. The download is just Lua files: no executables, no DLLs, no admin rights. If a game update changes the code the mod relies on, only the affected part switches off and the game keeps running.
 
 ## What you need
 
@@ -39,6 +39,22 @@ On Strong the game halves the resistance and sends vibration at 3/4. The PS5 ver
 I'd turn Steam Input off for Darktide. Then the game shows PlayStation button prompts. The triggers work with it on too, you just get Xbox prompts.
 
 Windows sound settings don't matter for the triggers, so you don't need to change anything. One thing to know, though. I run the DualSense audio in 4-channel mode and send part of the game sound to the controller, and that's how I tested. In that setup the grips buzz along with the game sound, and the buzz drowned out the lighter trigger effects for me (the shake while firing, the catch and click of the trigger). If you can't feel the triggers, try switching the controller audio to 2-channel stereo and compare.
+
+## Grip haptics (experimental)
+
+Tick "Grip haptics (experimental)" in the mod options and the controller vibration the game already produces goes to the DualSense grips. No Steam Input needed.
+
+On PC, Darktide makes its vibration as sound and sends it to a "default vibration device". Without an Xbox controller, that default is the first 4-channel audio device Windows has, and on my PC that was the motherboard's speaker output. So the vibration was going to the wrong place. This option asks the game's sound engine to move that output to the DualSense. Untick it, or disable the mod, and the output goes back where it was.
+
+Things to know before you turn it on:
+
+- The DualSense audio has to be set to 4 channels in Windows. On 2 channels there's nowhere to move the vibration to, and nothing happens.
+- What you feel is what the PC version ships with. It isn't the PS5 haptics, and I didn't author any vibration. A lot of vibration is switched off in the PC files, so expect less than on PS5.
+- Unlike the triggers, this option calls functions in the sound plug-in DLL that comes with the game. The mod doesn't add a DLL of its own, but a game update that changes those functions could cause trouble. If their shape changes, the mod doesn't call them and the option stays off. It's still a riskier method than the triggers, which is why it's off by default.
+- "Grip haptics strength" goes Subtle, Strong or Full. Strong is the game's own level. The vibration strength slider in the game's settings still applies on top. "Trigger effect strength" is for the triggers only and has nothing to do with the grips.
+- `/dualsense` prints one line with the current state, like `grip haptics: open`.
+
+What I checked on my PC: with the option on, the grips vibrated when I fired the autogun. They stopped with it off and came back when I turned it on again. It kept working after I pulled the USB cable and plugged it back in. I haven't checked yet whether the strength levels really feel different, especially whether Full is stronger than Strong. I also haven't tried a PC with an Xbox controller plugged in as well, or one where the DualSense is the only 4-channel device.
 
 ## What I tested and what I didn't
 
