@@ -5,7 +5,7 @@
 -- Everything it writes to the console log starts with "DTDS|".
 local mod = get_mod("darktide_dualsense")
 
-local VERSION = "0.1.0"
+local VERSION = "0.2.0"
 local MOD_DIR = "darktide_dualsense/scripts/mods/darktide_dualsense/"
 local CORE_DIR = MOD_DIR .. "core/"
 -- Modules this mod shares with the stage 0 probe. The build copies them in from the

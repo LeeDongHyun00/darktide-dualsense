@@ -3,7 +3,7 @@
 [![한국어](https://img.shields.io/badge/언어-한국어-blue?style=for-the-badge)](README.md)
 [![English](https://img.shields.io/badge/Language-English-lightgrey?style=for-the-badge)](README.en.md)
 
-Darktide PC(Steam)판에서 DualSense 적응형 트리거를 PS5판처럼 쓰게 해 주는 모드입니다. 게임의 진동을 DualSense 손잡이로 보내는 손잡이 햅틱은 실험 옵션으로 들어가 있습니다. 기본은 꺼져 있고, 아직 릴리스 zip에는 없어서 저장소에서 직접 빌드해야 씁니다.
+Darktide PC(Steam)판에서 DualSense 적응형 트리거를 PS5판처럼 쓰게 해 주는 모드입니다. 게임의 진동을 DualSense 손잡이로 보내는 손잡이 햅틱은 실험 옵션으로 들어가 있습니다. 기본은 꺼져 있고, v0.2.0-beta.1 zip부터 들어 있습니다.
 
 지금은 베타입니다. 제 PC 한 대에서, 그것도 얼마 안 해 본 상태라 아래 "확인한 것과 못 한 것"을 먼저 읽어 주세요.
 

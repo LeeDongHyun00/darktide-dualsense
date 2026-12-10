@@ -3,7 +3,7 @@
 [![한국어](https://img.shields.io/badge/언어-한국어-lightgrey?style=for-the-badge)](README.md)
 [![English](https://img.shields.io/badge/Language-English-blue?style=for-the-badge)](README.en.md)
 
-A mod that gives the PC (Steam) version of Darktide the DualSense adaptive triggers from the PS5 version. Grip haptics, which put the game's vibration on the DualSense grips, are in as an experimental option. It's off by default and not in the release zip yet, so for now you have to build from the repository to get it.
+A mod that gives the PC (Steam) version of Darktide the DualSense adaptive triggers from the PS5 version. Grip haptics, which put the game's vibration on the DualSense grips, are in as an experimental option. It's off by default and ships in the zip from v0.2.0-beta.1 on.
 
 This is a beta. I've only tried it on my own PC, and not for long, so please read "What I tested and what I didn't" first.
 

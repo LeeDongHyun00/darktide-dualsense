@@ -9,6 +9,7 @@ Only setups someone actually tried. If you've tried one, open an issue and I'll 
 | 모드 / Mod | 게임 / Game | 결과 / Result | 날짜 / Date | 누가 / Who |
 |---|---|---|---|---|
 | 0.1.0 | 1.14.0-b839638 | 동작 / Works | 2026-12-10 | 제작자 / author |
+| 0.2.0 | 1.14.x (Steam 빌드 / build 27237733) | 트리거, 손잡이 햅틱 동작 / Triggers and grip haptics work | 2026-12-10 | 제작자 / author |
 
 ## 무기 / Weapons
 
