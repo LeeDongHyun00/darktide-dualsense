@@ -15,6 +15,8 @@ local SHARED_MODULES = { "effects", "trigger_capture", "class_scan", "pad_finder
 local CORE_MODULES = { "options", "settings", "notices", "output", "device_link", "class_hooks", "derived", "trigger_feature" }
 local LOG_PREFIX = "DTDS|"
 local COMMAND = "dualsense"
+-- Investigation tools for stage 2 (core/haptics_scout.lua). Not needed for the triggers.
+local DEV_COMMAND = "dualsense_dev"
 
 local raw_print = rawget(_G, "__print") or print
 local lua_lib = rawget(_G, "Mods") and Mods.lua or {}
@@ -90,6 +92,9 @@ local state = mod:persistent_table("state")
 state.leaked_io = state.leaked_io or {}
 
 local feature
+-- Stage 2, set further down: the sound engine calls (core/wwise_output.lua) and the grip haptics
+-- option that uses them (core/haptics_route.lua).
+local wwise_output, haptics_route
 
 if #failed_modules == 0 then
 	feature = modules.trigger_feature({
@@ -144,6 +149,10 @@ mod.update = function (dt)
 
 		notify("msg_load_failed")
 	end
+
+	if haptics_route then
+		haptics_route.update(dt)
+	end
 end
 
 mod.on_game_state_changed = function (status, state_name)
@@ -156,17 +165,33 @@ mod.on_setting_changed = function ()
 	if feature then
 		feature.on_setting_changed()
 	end
+
+	if haptics_route then
+		haptics_route.on_setting_changed()
+	end
 end
 
 mod.on_enabled = function ()
 	if feature then
 		feature.set_mod_enabled(true)
 	end
+
+	if haptics_route then
+		haptics_route.set_mod_enabled(true)
+	end
 end
 
 mod.on_disabled = function ()
 	if feature then
 		feature.set_mod_enabled(false)
+	end
+
+	if haptics_route then
+		haptics_route.set_mod_enabled(false)
+	end
+
+	if wwise_output then
+		wwise_output.remove()
 	end
 end
 
@@ -176,6 +201,15 @@ mod.on_unload = function (exit_game)
 	if feature then
 		feature.stop(exit_game and "exit" or "unload")
 	end
+
+	if haptics_route then
+		haptics_route.stop(exit_game)
+	end
+
+	-- Not while the game exits: the sound engine may already be gone, and the process is ending.
+	if wwise_output and not exit_game then
+		wwise_output.remove()
+	end
 end
 
 mod:command(COMMAND, mod:localize("cmd_description"), function ()
@@ -183,8 +217,99 @@ mod:command(COMMAND, mod:localize("cmd_description"), function ()
 
 	table.insert(lines, 1, "Darktide DualSense " .. VERSION)
 
+	if haptics_route then
+		lines[#lines + 1] = haptics_route.status()
+	end
+
 	for _, line in ipairs(lines) do
 		log("STATUS", "%s", line)
+		mod:echo("%s", line)
+	end
+end)
+
+-- The scout is optional: when its file fails to load, the command says so and the triggers go on.
+local make_scout = mod:io_dofile(CORE_DIR .. "haptics_scout")
+local scout_ok, scout = pcall(type(make_scout) == "function" and make_scout or error, {
+	log = log,
+	globals = _G,
+	managers = function ()
+		return rawget(_G, "Managers")
+	end,
+	hook_safe = function (object, method, handler)
+		mod:hook_safe(object, method, handler)
+	end,
+})
+
+if not scout_ok then
+	log("MOD", "investigation tools did not load: %s", tostring(scout))
+
+	scout = nil
+end
+
+-- The stage 2 experiment that adds a vibration output to the game's sound engine
+-- (core/wwise_output.lua). Optional in the same way.
+local make_wwise_output = mod:io_dofile(CORE_DIR .. "wwise_output")
+local wwise_id = mod:io_dofile(SHARED_DIR .. "wwise_id")
+
+state.wwise_output = state.wwise_output or {}
+
+local wwise_ok, wwise_value = pcall(type(make_wwise_output) == "function" and make_wwise_output or error, {
+	ffi = ffi,
+	log = log,
+	wwise_id = wwise_id,
+	state = state.wwise_output,
+	-- The game's own switch for closing its vibration output (InputManager).
+	suppress = function (enabled)
+		local input = rawget(_G, "Managers") and Managers.input
+		local switch = input and (enabled and input.start_suppress_wwise_rumble or input.stop_suppress_wwise_rumble)
+
+		if not switch then
+			return nil, "the input manager has no such switch"
+		end
+
+		switch(input)
+
+		return true
+	end,
+})
+
+if wwise_ok and type(wwise_id) == "function" then
+	wwise_output = wwise_value
+else
+	log("MOD", "the sound engine experiment did not load: %s", wwise_ok and "no wwise_id module" or tostring(wwise_value))
+end
+
+-- The grip haptics option. It needs the sound engine calls; without them the option does nothing
+-- and the status line is missing.
+local make_haptics_route = wwise_output and mod:io_dofile(CORE_DIR .. "haptics_route")
+
+if type(make_haptics_route) == "function" then
+	haptics_route = make_haptics_route({
+		output = wwise_output,
+		log = log,
+		enabled = function ()
+			return mod:get(modules.options and modules.options.HAPTICS or "grip_haptics_enabled") == true
+		end,
+		gain = function ()
+			local options = modules.options
+
+			return options and options.HAPTICS_GAIN[mod:get(options.HAPTICS_STRENGTH)] or 1
+		end,
+	})
+elseif wwise_output then
+	log("MOD", "the grip haptics option did not load")
+end
+
+mod:command(DEV_COMMAND, mod:localize("cmd_dev_description"), function (subcommand, ...)
+	local lines
+
+	if subcommand == "wwise" then
+		lines = wwise_output and wwise_output.command(...) or { "the sound engine experiment did not load" }
+	else
+		lines = scout and scout.command(subcommand, (...)) or { "the investigation tools did not load" }
+	end
+
+	for _, line in ipairs(lines) do
 		mod:echo("%s", line)
 	end
 end)

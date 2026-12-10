@@ -63,6 +63,7 @@ Mods = { lua = { ffi = ffi, debug = debug } }
 
 local log_lines, fake, clock_ms = {}, nil, 0
 local hid_load_error = nil -- set: the HID module raises this when the mod builds it
+local scout_broken = false -- set: the investigation tools' file returns a factory that raises
 
 __print = function (text)
 	log_lines[#log_lines + 1] = text
@@ -96,6 +97,10 @@ local dmf = make_dmf({
 				end
 
 				return fake.hid
+			end
+		elseif scout_broken and path:find("/core/haptics_scout$") then
+			return function ()
+				error("scout broken", 0)
 			end
 		elseif path:find("/shared/clock$") then
 			return function ()
@@ -437,6 +442,15 @@ do
 	end
 end
 
+-- The investigation command is wired in and answers in chat.
+do
+	local before = #dmf.chat
+
+	dmf.commands.dualsense_dev()
+
+	t.check(table.concat(dmf.chat, "\n", before + 1):find("usage: rec on|off", 1, true) ~= nil, "dualsense_dev without arguments shows its usage")
+end
+
 if not REAL_PAD then
 	-- Strength options reach the game's own multipliers; like on PS5 they show at the next effect.
 	do
@@ -763,6 +777,54 @@ if not REAL_PAD then
 			"HID not loaded: unavailable, with the reason and the error", find_log("DTDS|FEATURE|", from))
 		t.check(told:find("did not load", 1, true) ~= nil and told:find("no FFI", 1, true) == nil,
 			"HID not loaded: the player is told the Windows functions did not load", told)
+		dmf.unload(false)
+	end
+
+	-- Investigation tools that fail to load leave the triggers running; the command says so.
+	do
+		local from, chat_lines = #log_lines + 1, #dmf.chat
+
+		scout_broken = true
+		load_mod()
+		scout_broken = false
+		frames(1)
+		dmf.commands.dualsense_dev("rumble")
+
+		t.check(find_log("DTDS|MOD|investigation tools did not load: scout broken", from) ~= nil, "broken scout: logged")
+		t.check(table.concat(dmf.chat, "\n", chat_lines + 1):find("investigation tools did not load", 1, true) ~= nil,
+			"broken scout: the command says it did not load")
+		t.check(status_text():find("state=running", 1, true) ~= nil, "broken scout: the trigger feature still runs")
+		dmf.unload(false)
+	end
+
+	-- The sound engine experiment is reached through the same command. Outside the game its
+	-- plug-in is not there to load, and the command says so instead of raising.
+	do
+		local chat_lines = #dmf.chat
+
+		load_mod()
+		frames(1)
+		dmf.commands.dualsense_dev("wwise", "list")
+		dmf.commands.dualsense_dev("wwise", "on")
+		dmf.commands.dualsense_dev("wwise", "on", "2", "listener")
+		dmf.commands.dualsense_dev("wwise", "status")
+		dmf.commands.dualsense_dev("wwise")
+
+		local said = table.concat(dmf.chat, "\n", chat_lines + 1)
+
+		t.check(said:find("sound plug-in is not loaded", 1, true) ~= nil or said:find("no FFI", 1, true) ~= nil,
+			"wwise experiment: without the game's plug-in the command says why", said)
+		t.check(said:find("usage: wwise list", 1, true) ~= nil, "wwise experiment: no action shows the usage", said)
+		t.check(status_text():find("state=running", 1, true) ~= nil, "wwise experiment: the trigger feature still runs")
+		t.check(status_text():find("grip haptics: off", 1, true) ~= nil, "grip haptics: off by default", status_text())
+
+		-- Switched on outside the game there is no plug-in to ask: it says failed and goes on.
+		get_mod("darktide_dualsense"):set("grip_haptics_enabled", true, true)
+		frames(1)
+
+		t.check(status_text():find("grip haptics: failed", 1, true) ~= nil, "grip haptics: no plug-in is a failure, not an error", status_text())
+		t.check(status_text():find("state=running", 1, true) ~= nil, "grip haptics: the trigger feature still runs")
+		get_mod("darktide_dualsense"):set("grip_haptics_enabled", false, true)
 		dmf.unload(false)
 	end
 
