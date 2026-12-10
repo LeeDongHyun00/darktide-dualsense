@@ -8,6 +8,12 @@ return {
 	ENABLED = "trigger_effects_enabled",
 	RESPECT_LAYOUT = "respect_controller_layout",
 	DEBUG_LOG = "debug_log",
+	-- Stage 2: the game's own vibration on the pad's grips (core/haptics_route.lua).
+	HAPTICS = "grip_haptics_enabled",
+	-- The volume of the moved vibration output per level; 1 is the game's own level.
+	HAPTICS_STRENGTH = "grip_haptics_strength",
+	HAPTICS_STRENGTHS = { "subtle", "strong", "full" },
+	HAPTICS_GAIN = { subtle = 0.4, strong = 1, full = 1.8 },
 	STRENGTH_GROUP = "trigger_strength",
 	STRENGTHS = { "off", "subtle", "strong", "full" },
 	DEFAULT_STRENGTH = "strong",
