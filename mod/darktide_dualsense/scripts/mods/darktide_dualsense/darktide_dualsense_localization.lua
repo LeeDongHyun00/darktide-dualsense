@@ -15,6 +15,10 @@ return {
 		en = "Darktide DualSense: show the mod's status",
 		ko = "Darktide DualSense: 모드 상태 보기",
 	},
+	cmd_dev_description = {
+		en = "Darktide DualSense: investigation tools for the grip haptics work (rec, sum, play, rumble)",
+		ko = "Darktide DualSense: 손잡이 햅틱 개발용 조사 도구 (rec, sum, play, rumble)",
+	},
 
 	trigger_effects_enabled = {
 		en = "Adaptive triggers",
@@ -33,12 +37,12 @@ return {
 		ko = "PS5판은 공격을 트리거가 아닌 버튼으로 옮긴 조작 방식에서 효과를 끕니다. 체크를 풀면 모든 조작 방식에서 효과를 유지합니다.",
 	},
 	trigger_strength = {
-		en = "Effect strength",
-		ko = "효과 세기",
+		en = "Trigger effect strength",
+		ko = "트리거 효과 세기",
 	},
 	trigger_strength_description = {
-		en = "The same four levels as the PS5 version, which starts at Strong.",
-		ko = "PS5판과 같은 네 단계입니다. PS5판의 기본값은 강하게입니다.",
+		en = "For the triggers only; the grip haptics have their own strength above. The same four levels as the PS5 version, which starts at Strong.",
+		ko = "트리거에만 적용됩니다. 손잡이 햅틱 세기는 위에 따로 있습니다. PS5판과 같은 네 단계이고, PS5판의 기본값은 강하게입니다.",
 	},
 	melee_resistance_strength = {
 		en = "Melee weapons: resistance",
@@ -87,6 +91,22 @@ return {
 	strength_full = {
 		en = "Full",
 		ko = "최대",
+	},
+	grip_haptics_enabled = {
+		en = "Grip haptics (experimental)",
+		ko = "손잡이 햅틱 (실험)",
+	},
+	grip_haptics_enabled_description = {
+		en = "Sends the game's own controller vibration to the DualSense grips. The game normally sends it to the first four-channel audio device, which may be your speakers. Needs the pad's audio set to four channels. Untick to give the vibration back to the game.",
+		ko = "게임 자체의 컨트롤러 진동을 DualSense 손잡이로 보냅니다. 게임은 원래 첫 번째 4채널 오디오 장치로 보내는데, 그 장치가 스피커일 수 있습니다. 패드 오디오가 4채널로 설정되어 있어야 합니다. 체크를 풀면 진동을 게임에 돌려줍니다.",
+	},
+	grip_haptics_strength = {
+		en = "Grip haptics strength",
+		ko = "손잡이 햅틱 세기",
+	},
+	grip_haptics_strength_description = {
+		en = "Strong is the game's own level. The game's vibration strength slider still applies on top of this.",
+		ko = "강하게가 게임 본래의 세기입니다. 게임 설정의 진동 세기 슬라이더도 여기에 함께 적용됩니다.",
 	},
 	debug_log = {
 		en = "Log effect changes",
