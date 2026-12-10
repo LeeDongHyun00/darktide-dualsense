@@ -21,7 +21,7 @@ local function need(id, why)
 	end
 end
 
-for _, id in ipairs({ Options.ENABLED, Options.RESPECT_LAYOUT, Options.DEBUG_LOG, Options.STRENGTH_GROUP }) do
+for _, id in ipairs({ Options.ENABLED, Options.RESPECT_LAYOUT, Options.HAPTICS, Options.HAPTICS_STRENGTH, Options.DEBUG_LOG, Options.STRENGTH_GROUP }) do
 	need(id, "option")
 	need(id .. "_description", "tooltip")
 end

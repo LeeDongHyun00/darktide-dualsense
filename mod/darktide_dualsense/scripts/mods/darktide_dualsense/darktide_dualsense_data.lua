@@ -13,6 +13,16 @@ local function strength_choices()
 	return choices
 end
 
+local function haptics_strength_choices()
+	local choices = {}
+
+	for i, strength in ipairs(Options.HAPTICS_STRENGTHS) do
+		choices[i] = { text = Options.strength_label(strength), value = strength }
+	end
+
+	return choices
+end
+
 local strength_widgets = {}
 
 for i, setting in ipairs(Options.STRENGTH_SETTINGS) do
@@ -33,6 +43,13 @@ return {
 			{ setting_id = Options.ENABLED, type = "checkbox", default_value = true },
 			{ setting_id = Options.RESPECT_LAYOUT, type = "checkbox", default_value = true },
 			{ setting_id = Options.STRENGTH_GROUP, type = "group", sub_widgets = strength_widgets },
+			{ setting_id = Options.HAPTICS, type = "checkbox", default_value = false },
+			{
+				setting_id = Options.HAPTICS_STRENGTH,
+				type = "dropdown",
+				default_value = Options.DEFAULT_STRENGTH,
+				options = haptics_strength_choices(),
+			},
 			{ setting_id = Options.DEBUG_LOG, type = "checkbox", default_value = false },
 		},
 	},
